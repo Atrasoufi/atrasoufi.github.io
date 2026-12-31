@@ -1,0 +1,56 @@
+{
+  "name": "Zeinab Soufi Neyestani",
+  "alias": "Atra",
+  "title": "Python / Django Backend Developer",
+  "handle": "@Atrasoufi",
+  "email": "zizi.pcnet@gmail.com",
+  "location": "Tehran, Iran",
+  "motto": "Building • Debugging • Learning • Repeating",
+  "avatar": "assets/avatar.jpg",
+  "cv_url": "assets/Zeinab_Soufi_Neyestani_CV.pdf",
+  "education": {
+    "degree": "B.Sc. in Computer Engineering (Software)",
+    "university": "Islamic Azad University of Arak"
+  },
+  "skills": [
+    "Python",
+    "Django",
+    "Django REST Framework",
+    "PostgreSQL",
+    "SQL",
+    "REST APIs",
+    "Docker",
+    "Git & GitHub",
+    "Linux (LPIC-1)"
+  ],
+  "featured_projects": [
+    {
+      "name": "ecommerce-drf-api",
+      "role": "Project Lead",
+      "summary": "RESTful e-commerce API built with Django & DRF",
+      "url": "https://github.com/Atrasoufi/ecommerce-drf-api"
+    },
+    {
+      "name": "escoopan-backend",
+      "role": "Backend Developer",
+      "summary": "Multilingual catalog backend built with Django",
+      "url": "https://github.com/Atrasoufi/escoopan-backend"
+    },
+    {
+      "name": "github-activity-visualizer",
+      "role": "Creator",
+      "summary": "GitHub activity visualization project",
+      "url": "https://github.com/Atrasoufi/github-activity-visualizer"
+    },
+    {
+      "name": "Namazu",
+      "role": "Contributor",
+      "summary": "Earthquake data collectors (USGS & EMSC with Selenium)",
+      "url": "https://github.com/pooywa/Namazu"
+    }
+  ],
+  "links": {
+    "github": "https://github.com/Atrasoufi",
+    "telegram": "https://t.me/BugCoffeeWithAtra"
+  }
+}
