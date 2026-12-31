@@ -334,6 +334,23 @@ function setupRunButton() {
   });
 }
 
+function setupCodeScrollSync() {
+  const codePre = document.querySelector(".code-panel pre");
+  let frame = 0;
+  const sync = () => {
+    frame = 0;
+    if (window.innerWidth <= 900 || codePre.matches(":hover")) return;
+    const maxPageScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = maxPageScroll > 0 ? window.scrollY / maxPageScroll : 0;
+    const maxCodeScroll = codePre.scrollHeight - codePre.clientHeight;
+    codePre.scrollTop = Math.max(0, maxCodeScroll * Math.min(1, Math.max(0, ratio)));
+  };
+  window.addEventListener("scroll", () => {
+    if (!frame) frame = window.requestAnimationFrame(sync);
+  }, { passive: true });
+  window.addEventListener("resize", sync, { passive: true });
+}
+
 function setupModalEvents() {
   const modal = document.getElementById("profile-modal");
   const card = modal.querySelector(".modal-card");
@@ -406,6 +423,7 @@ async function init() {
   setupCopyEvents();
   setupRunButton();
   setupInteractiveEffects();
+  setupCodeScrollSync();
 
   try {
     const response = await fetch("profile.json");
