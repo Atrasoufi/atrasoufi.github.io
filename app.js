@@ -16,13 +16,26 @@ const LINK_LABELS = {
 
 function renderModal(profile) {
   const avatarEl = document.getElementById("modal-avatar");
+  let ringEl = avatarEl.parentElement;
+  if (!ringEl.classList.contains("avatar-ring")) {
+    ringEl = document.createElement("div");
+    ringEl.className = "avatar-ring";
+    avatarEl.parentNode.insertBefore(ringEl, avatarEl);
+    ringEl.appendChild(avatarEl);
+  }
+
   if (profile.avatar) {
+    ringEl.hidden = false;
     avatarEl.src = profile.avatar;
-    avatarEl.addEventListener("error", () => {
-      avatarEl.hidden = true;
-    });
+    avatarEl.addEventListener(
+      "error",
+      () => {
+        ringEl.hidden = true;
+      },
+      { once: true }
+    );
   } else {
-    avatarEl.hidden = true;
+    ringEl.hidden = true;
   }
 
   document.getElementById("modal-name").textContent = profile.name;
@@ -55,7 +68,7 @@ function renderModal(profile) {
 
 function renderCode(profile) {
   const codeEl = document.getElementById("code-view");
-  codeEl.innerHTML = [
+  const lines = [
     `<span class="cmt"># ${escapeHtml(profile.name)} (${escapeHtml(profile.alias)}) — Backend Developer</span>`,
     `<span class="cmt"># Location: ${escapeHtml(profile.location)}</span>`,
     `<span class="cmt"># Email: ${escapeHtml(profile.email)}</span>`,
@@ -100,7 +113,11 @@ function renderCode(profile) {
     ``,
     `    atra = <span class="cls">BackendDeveloper</span>(profile)`,
     `    atra.about()`,
-  ].join("\n");
+  ];
+
+  codeEl.innerHTML = lines
+    .map((line, i) => `<span class="code-line" style="--i: ${i}">${line || " "}</span>`)
+    .join("");
 }
 
 function renderTerminal(profile) {
@@ -129,7 +146,12 @@ function renderTerminal(profile) {
 
   const edu = profile.education || {};
   terminalEl.innerHTML = `
-    <div class="term-block">
+    <div class="term-cmd">
+      <span class="prompt">atra@dev:~$</span>
+      <span class="cmd-text">python3 resume.py</span>
+    </div>
+
+    <div class="term-block" style="--step: 0">
       <p><span class="term-key">Name:</span> ${escapeHtml(profile.name)} (${escapeHtml(profile.alias)})</p>
       <p><span class="term-key">Role:</span> ${escapeHtml(profile.title)}</p>
       <p><span class="term-key">Handle:</span> ${escapeHtml(profile.handle)}</p>
@@ -138,52 +160,103 @@ function renderTerminal(profile) {
       <p><span class="term-key">Motto:</span> ${escapeHtml(profile.motto)}</p>
     </div>
 
-    <div class="term-block">
-      <h2>Education:</h2>
+    <div class="term-block" style="--step: 1">
+      <h2>Education</h2>
       <p>${escapeHtml(edu.degree)} — ${escapeHtml(edu.university)}</p>
     </div>
 
-    <div class="term-block">
-      <h2>Skills:</h2>
-      <ul>${skillsHtml}</ul>
+    <div class="term-block" style="--step: 2">
+      <h2>Skills</h2>
+      <ul class="skills-list">${skillsHtml}</ul>
     </div>
 
-    <div class="term-block">
-      <h2>Featured Projects:</h2>
-      <ul>${projectsHtml}</ul>
+    <div class="term-block" style="--step: 3">
+      <h2>Featured Projects</h2>
+      <ul class="projects-list">${projectsHtml}</ul>
     </div>
 
-    <div class="term-block">
-      <h2>Links:</h2>
+    <div class="term-block" style="--step: 4">
+      <h2>Links</h2>
       <ul>${linksHtml}</ul>
+    </div>
+
+    <div class="term-cmd term-footer">
+      <span class="prompt">atra@dev:~$</span>
+      <span class="cursor" aria-hidden="true"></span>
     </div>
   `;
 }
 
 function setupModalEvents() {
   const modal = document.getElementById("profile-modal");
+  const card = modal.querySelector(".modal-card");
   const openBtn = document.getElementById("open-card-btn");
   const closeBtn = document.getElementById("close-card-btn");
+  let closeTimer = null;
 
-  openBtn.addEventListener("click", () => {
+  const openModal = () => {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    card.style.transform = "";
+    modal.classList.remove("is-closing");
     modal.hidden = false;
-  });
+  };
 
-  closeBtn.addEventListener("click", () => {
-    modal.hidden = true;
-  });
+  const closeModal = () => {
+    if (modal.hidden || modal.classList.contains("is-closing")) return;
+    card.style.transform = "";
+    modal.classList.add("is-closing");
+    closeTimer = setTimeout(() => {
+      modal.hidden = true;
+      modal.classList.remove("is-closing");
+      closeTimer = null;
+    }, 220);
+  };
 
+  openBtn.addEventListener("click", openModal);
+  closeBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", (event) => {
-    if (event.target === modal) modal.hidden = true;
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+}
+
+function setupInteractiveEffects() {
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!canHover || reducedMotion) return;
+
+  const workspace = document.querySelector(".workspace");
+  workspace.addEventListener("pointermove", (e) => {
+    const rect = workspace.getBoundingClientRect();
+    workspace.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+    workspace.style.setProperty("--my", `${e.clientY - rect.top}px`);
   });
 
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") modal.hidden = true;
+  const card = document.querySelector(".modal-card");
+  card.addEventListener("pointermove", (e) => {
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rotateY = ((x / rect.width) - 0.5) * 10;
+    const rotateX = ((y / rect.height) - 0.5) * -10;
+    card.style.setProperty("--card-mx", `${x}px`);
+    card.style.setProperty("--card-my", `${y}px`);
+    card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+  });
+
+  card.addEventListener("pointerleave", () => {
+    card.style.transform = "";
   });
 }
 
 async function init() {
   setupModalEvents();
+  setupInteractiveEffects();
   try {
     const response = await fetch("profile.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
