@@ -3,13 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atra — Python / Django Backend Developer</title>
+  <meta name="theme-color" content="#070b14" />
+
+  <title>Zeinab Soufi Neyestani (Atra) — Python / Django Backend Developer</title>
+  <meta
+    name="description"
+    content="Interactive code-style resume of Zeinab Soufi Neyestani (Atra) — Python, Django, DRF, PostgreSQL, Docker, ETL pipelines, and automated testing."
+  />
+
+  <!-- Inline SVG Favicon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b14'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23f472b6' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-size='26' font-weight='700' fill='%2338bdf8'%3E%3E_%3C/text%3E%3C/svg%3E"
+  />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://atrasoufi.github.io/" />
+  <meta property="og:title" content="Zeinab Soufi Neyestani (Atra) — Python / Django Backend Developer" />
+  <meta
+    property="og:description"
+    content="Interactive developer resume featuring Python, Django, DRF, PostgreSQL, Docker, ETL pipelines, and automated testing."
+  />
+  <meta property="og:image" content="https://atrasoufi.github.io/assets/avatar.jpg" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@zizi_pc" />
+  <meta name="twitter:title" content="Zeinab Soufi Neyestani (Atra) — Python / Django Backend Developer" />
+  <meta
+    name="twitter:description"
+    content="Python, Django, DRF, PostgreSQL, Docker & automated testing. Building • Debugging • Learning • Repeating."
+  />
+  <meta name="twitter:image" content="https://atrasoufi.github.io/assets/avatar.jpg" />
+
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <span class="file-name">resume.py</span>
-    <button id="open-card-btn" type="button">Profile Card</button>
+    <div class="topbar-actions">
+      <button id="run-btn" class="action-btn run-btn" type="button" disabled aria-label="Re-run terminal output">
+        &#9654; Run
+      </button>
+      <button id="open-card-btn" class="action-btn" type="button">
+        Profile Card
+      </button>
+    </div>
   </header>
 
   <main class="workspace">
@@ -25,12 +66,14 @@
   <div id="profile-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-name">
     <div class="modal-card">
       <button id="close-card-btn" class="close-btn" type="button" aria-label="Close profile card">&times;</button>
-      <img id="modal-avatar" class="avatar" alt="Zeinab Soufi Neyestani" />
+      <div id="avatar-ring" class="avatar-ring">
+        <img id="modal-avatar" class="avatar" alt="Zeinab Soufi Neyestani" />
+      </div>
       <h1 id="modal-name"></h1>
       <p id="modal-alias" class="alias"></p>
       <p id="modal-title" class="role"></p>
       <p id="modal-handle" class="handle"></p>
-      <p id="modal-contact" class="contact"></p>
+      <div id="modal-contact" class="contact"></div>
       <div id="modal-links" class="social-links"></div>
       <a id="modal-cv" class="cv-btn" download>Download CV (PDF)</a>
     </div>

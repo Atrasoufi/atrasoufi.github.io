@@ -4,53 +4,104 @@
   "title": "Python / Django Backend Developer",
   "handle": "@Atrasoufi",
   "email": "zizi.pcnet@gmail.com",
-  "location": "Tehran, Iran",
+  "location": "Tehran, Iran (Open to Remote)",
   "motto": "Building • Debugging • Learning • Repeating",
+  "summary": "Computer Engineering graduate specializing in Python, Django, and Django REST Framework (DRF) with hands-on experience building modular RESTful APIs, caching/resilience layers, and ETL data pipelines. Experienced with PostgreSQL, Docker, OpenAPI (drf-spectacular), GitHub Actions CI, and automated testing.",
   "avatar": "assets/avatar.jpg",
   "cv_url": "assets/Zeinab_Soufi_Neyestani_CV.pdf",
   "education": {
     "degree": "B.Sc. in Computer Engineering (Software)",
-    "university": "Islamic Azad University of Arak"
+    "university": "Islamic Azad University of Arak",
+    "period": "2020 - 2025",
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Database Systems",
+      "Operating Systems",
+      "Computer Networks",
+      "Software Engineering"
+    ]
   },
   "skills": [
-    "Python",
-    "Django",
-    "Django REST Framework",
-    "PostgreSQL",
-    "SQL",
-    "REST APIs",
-    "Docker",
-    "Git & GitHub",
-    "Linux (LPIC-1)"
+    {
+      "category": "Languages & Frameworks",
+      "items": ["Python", "Django", "Django REST Framework (DRF)", "SQL"]
+    },
+    {
+      "category": "Databases & Data",
+      "items": ["PostgreSQL", "SQLite", "Composite B-Tree Indexing", "Pandas", "ETL Pipelines"]
+    },
+    {
+      "category": "API & Architecture",
+      "items": ["RESTful APIs", "JWT Authentication", "OpenAPI / Swagger / ReDoc", "Fresh/Stale Caching"]
+    },
+    {
+      "category": "DevOps, Testing & Tools",
+      "items": ["Docker", "Docker Compose", "Git & GitHub", "GitHub Actions (CI)", "unittest", "Selenium", "BeautifulSoup4"]
+    },
+    {
+      "category": "Networking & Systems",
+      "items": ["Linux (LPIC-1)", "Network+", "CCNA", "MCSA / MCSE"]
+    }
   ],
   "featured_projects": [
     {
       "name": "ecommerce-drf-api",
-      "role": "Project Lead",
-      "summary": "RESTful e-commerce API built with Django & DRF",
+      "role": "Backend Lead (Team Project)",
+      "period": "Jan 2026 - Present",
+      "summary": "Led modular backend architecture (accounts, catalog, carts, orders, blog, support) with separated services/api/tests layers, ERD (dbml), JWT auth, Swagger/ReDoc docs, PR reviews, and GitHub Actions CI.",
+      "stack": ["Django", "DRF", "PostgreSQL", "SimpleJWT", "drf-spectacular", "GitHub Actions"],
       "url": "https://github.com/Atrasoufi/ecommerce-drf-api"
-    },
-    {
-      "name": "escoopan-backend",
-      "role": "Backend Developer",
-      "summary": "Multilingual catalog backend built with Django",
-      "url": "https://github.com/Atrasoufi/escoopan-backend"
     },
     {
       "name": "github-activity-visualizer",
       "role": "Creator",
-      "summary": "GitHub activity visualization project",
+      "period": "2026",
+      "summary": "Resilient DRF service aggregating GitHub contribution data with two-layer fresh/stale caching fallback, explicit timeouts, custom rate-limit/upstream exception handling, Docker Compose, and 31 mocked automated tests.",
+      "stack": ["Python", "Django", "DRF", "Docker", "OpenAPI"],
       "url": "https://github.com/Atrasoufi/github-activity-visualizer"
     },
     {
       "name": "Namazu",
-      "role": "Contributor",
-      "summary": "Earthquake data collectors (USGS & EMSC with Selenium)",
+      "role": "Seismic Data ETL & Analytics Pipeline",
+      "period": "2026",
+      "summary": "Automated end-to-end ETL pipeline ingesting seismic data from 4 sources (USGS REST API, HTML tables, dynamic JS pages), with Pandas/SQL deduplication, composite B-tree indexes on (time, magnitude) and region, and ~10 test modules.",
+      "stack": ["Python", "PostgreSQL", "Pandas", "Selenium", "BeautifulSoup4", "unittest"],
       "url": "https://github.com/pooywa/Namazu"
+    },
+    {
+      "name": "Nobatify",
+      "role": "Open-Source Contributor (Fork)",
+      "period": "Sep 2026",
+      "summary": "Contributed backend features and automated tests across accounts, doctors, appointments, and payment modules using Docker Compose and feature-branch Git workflows.",
+      "stack": ["Django", "PostgreSQL", "Docker Compose"],
+      "url": "https://github.com/amirhosseineilat/Nobatify"
+    },
+    {
+      "name": "Video Subscription Platform",
+      "role": "Backend Developer",
+      "period": "Aug 2026",
+      "summary": "Built a RESTful backend for tiered video subscriptions, user accounts, payment-status tracking, and viewing history secured with JWT authentication and role-based permissions.",
+      "stack": ["Python", "Django", "DRF", "JWT"],
+      "url": ""
     }
+  ],
+  "certifications": [
+    "Task-Oriented Course in SQL — Quera College (Nov 2026, Perfect Score)",
+    "Version Control with Git — Quera College (Perfect Score)",
+    "Introduction to Python Programming — Quera College (Perfect Score)",
+    "Software Engineering with Django Bootcamp — Quera",
+    "Task-Oriented Python Programming — Quera"
+  ],
+  "languages": [
+    "Persian (Native or bilingual)",
+    "English (Limited working proficiency)",
+    "German (Elementary)"
   ],
   "links": {
     "github": "https://github.com/Atrasoufi",
+    "linkedin": "https://www.linkedin.com/in/zeinab-soufi-neyestani-8a1842299",
+    "x": "https://x.com/zizi_pc",
+    "threads": "https://www.threads.com/@atra_brainwaves",
     "telegram": "https://t.me/BugCoffeeWithAtra"
   }
 }

@@ -9,20 +9,74 @@ const escapeHtml = (value) =>
 
 const LINK_LABELS = {
   github: "GitHub",
-  telegram: "Telegram",
   linkedin: "LinkedIn",
   x: "X",
+  threads: "Threads",
+  telegram: "Telegram",
 };
 
-function renderModal(profile) {
-  const avatarEl = document.getElementById("modal-avatar");
-  let ringEl = avatarEl.parentElement;
-  if (!ringEl.classList.contains("avatar-ring")) {
-    ringEl = document.createElement("div");
-    ringEl.className = "avatar-ring";
-    avatarEl.parentNode.insertBefore(ringEl, avatarEl);
-    ringEl.appendChild(avatarEl);
+let currentProfile = null;
+const copyTimers = new WeakMap();
+
+function formatLinkText(url) {
+  return String(url ?? "")
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/\/$/, "");
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
   }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(textarea);
+  return ok;
+}
+
+function setupCopyEvents() {
+  document.addEventListener("click", async (event) => {
+    const btn = event.target.closest("[data-copy-email]");
+    if (!btn || !currentProfile?.email) return;
+
+    const originalLabel = btn.dataset.originalLabel || btn.textContent.trim();
+    btn.dataset.originalLabel = originalLabel;
+
+    const ok = await copyText(currentProfile.email);
+    btn.textContent = ok ? "Copied!" : "Copy failed";
+    btn.classList.toggle("is-copied", ok);
+
+    const prevTimer = copyTimers.get(btn);
+    if (prevTimer) clearTimeout(prevTimer);
+    copyTimers.set(
+      btn,
+      setTimeout(() => {
+        btn.textContent = originalLabel;
+        btn.classList.remove("is-copied");
+      }, 1800)
+    );
+  });
+}
+
+function renderModal(profile) {
+  const ringEl = document.getElementById("avatar-ring");
+  const avatarEl = document.getElementById("modal-avatar");
 
   if (profile.avatar) {
     ringEl.hidden = false;
@@ -45,13 +99,17 @@ function renderModal(profile) {
   document.getElementById("modal-title").textContent = profile.title;
   document.getElementById("modal-handle").textContent = profile.handle;
 
-  const contactEl = document.getElementById("modal-contact");
   const safeEmail = escapeHtml(profile.email);
   const safeLocation = escapeHtml(profile.location);
-  contactEl.innerHTML = `<a href="mailto:${safeEmail}">${safeEmail}</a> • ${safeLocation}`;
+  document.getElementById("modal-contact").innerHTML = `
+    <div class="contact-email-line">
+      <a href="mailto:${safeEmail}">${safeEmail}</a>
+      <button type="button" class="copy-btn" data-copy-email aria-label="Copy email address">Copy Email</button>
+    </div>
+    <div>${safeLocation}</div>
+  `;
 
-  const linksEl = document.getElementById("modal-links");
-  linksEl.innerHTML = Object.entries(profile.links || {})
+  document.getElementById("modal-links").innerHTML = Object.entries(profile.links || {})
     .map(([key, url]) => {
       const label = LINK_LABELS[key] || key;
       return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
@@ -89,18 +147,27 @@ function renderCode(profile) {
     `        <span class="fn">print</span>(<span class="str">f"Location: {p['location']}"</span>)`,
     `        <span class="fn">print</span>(<span class="str">f"Motto: {p['motto']}"</span>)`,
     ``,
-    `        <span class="fn">print</span>(<span class="str">"\\nEducation:"</span>)`,
-    `        edu = p[<span class="str">"education"</span>]`,
-    `        <span class="fn">print</span>(<span class="str">f"  {edu['degree']} — {edu['university']}"</span>)`,
+    `        <span class="fn">print</span>(<span class="str">"\\nSummary:"</span>)`,
+    `        <span class="fn">print</span>(p[<span class="str">"summary"</span>])`,
     ``,
     `        <span class="fn">print</span>(<span class="str">"\\nSkills:"</span>)`,
-    `        <span class="kw">for</span> skill <span class="kw">in</span> p[<span class="str">"skills"</span>]:`,
-    `            <span class="fn">print</span>(<span class="str">f"  • {skill}"</span>)`,
+    `        <span class="kw">for</span> group <span class="kw">in</span> p[<span class="str">"skills"</span>]:`,
+    `            <span class="fn">print</span>(<span class="str">f"  [{group['category']}]"</span>)`,
+    `            <span class="fn">print</span>(<span class="str">"   "</span>, <span class="str">", "</span>.join(group[<span class="str">"items"</span>]))`,
     ``,
     `        <span class="fn">print</span>(<span class="str">"\\nFeatured Projects:"</span>)`,
     `        <span class="kw">for</span> proj <span class="kw">in</span> p[<span class="str">"featured_projects"</span>]:`,
-    `            <span class="fn">print</span>(<span class="str">f"  • {proj['name']} ({proj['role']})"</span>)`,
+    `            <span class="fn">print</span>(<span class="str">f"  • {proj['name']} — {proj['role']} ({proj['period']})"</span>)`,
     `            <span class="fn">print</span>(<span class="str">f"    {proj['summary']}"</span>)`,
+    ``,
+    `        edu = p[<span class="str">"education"</span>]`,
+    `        <span class="fn">print</span>(<span class="str">f"\\nEducation: {edu['degree']} — {edu['university']} ({edu['period']})"</span>)`,
+    ``,
+    `        <span class="fn">print</span>(<span class="str">"\\nCertifications:"</span>)`,
+    `        <span class="kw">for</span> cert <span class="kw">in</span> p[<span class="str">"certifications"</span>]:`,
+    `            <span class="fn">print</span>(<span class="str">f"  • {cert}"</span>)`,
+    ``,
+    `        <span class="fn">print</span>(<span class="str">"\\nLanguages:"</span>, <span class="str">", "</span>.join(p[<span class="str">"languages"</span>]))`,
     ``,
     `        <span class="fn">print</span>(<span class="str">"\\nLinks:"</span>)`,
     `        <span class="kw">for</span> label, url <span class="kw">in</span> p[<span class="str">"links"</span>].items():`,
@@ -120,31 +187,73 @@ function renderCode(profile) {
     .join("");
 }
 
+function renderSkillsHtml(skills) {
+  if (!Array.isArray(skills) || !skills.length) return "";
+
+  if (typeof skills[0] === "string") {
+    return `<ul class="skills-list">${skills.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ul>`;
+  }
+
+  return `<div class="skill-groups">${skills
+    .map(
+      (group) => `
+        <div class="skill-group">
+          <div class="skill-cat">${escapeHtml(group.category)}</div>
+          <ul class="skills-list">${(group.items || [])
+            .map((item) => `<li>${escapeHtml(item)}</li>`)
+            .join("")}</ul>
+        </div>`
+    )
+    .join("")}</div>`;
+}
+
 function renderTerminal(profile) {
   const terminalEl = document.getElementById("terminal-view");
-  const skillsHtml = (profile.skills || [])
-    .map((skill) => `<li>${escapeHtml(skill)}</li>`)
-    .join("");
 
   const projectsHtml = (profile.featured_projects || [])
-    .map(
-      (proj) =>
-        `<li>
-          <a href="${escapeHtml(proj.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(proj.name)}</a>
-          <span class="muted">(${escapeHtml(proj.role)})</span>
-          <div class="proj-summary">${escapeHtml(proj.summary)}</div>
-        </li>`
-    )
+    .map((proj) => {
+      const titleHtml = proj.url
+        ? `<a href="${escapeHtml(proj.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(proj.name)}</a>`
+        : `<span class="proj-name">${escapeHtml(proj.name)}</span>`;
+
+      const stackHtml = (proj.stack || []).length
+        ? `<div class="stack-tags">${proj.stack.map((t) => `<span>${escapeHtml(t)}</span>`).join("")}</div>`
+        : "";
+
+      return `
+        <li>
+          <div class="proj-head">
+            ${titleHtml}
+            <span class="muted">${escapeHtml(proj.period || "")}</span>
+          </div>
+          <div class="proj-role">${escapeHtml(proj.role || "")}</div>
+          <div class="proj-summary">${escapeHtml(proj.summary || "")}</div>
+          ${stackHtml}
+        </li>`;
+    })
+    .join("");
+
+  const edu = profile.education || {};
+  const courseworkHtml = (edu.coursework || []).length
+    ? `<div class="proj-summary">Coursework: ${escapeHtml(edu.coursework.join(", "))}</div>`
+    : "";
+
+  const certsHtml = (profile.certifications || [])
+    .map((cert) => `<li>${escapeHtml(cert)}</li>`)
+    .join("");
+
+  const langsHtml = (profile.languages || [])
+    .map((lang) => `<li>${escapeHtml(lang)}</li>`)
     .join("");
 
   const linksHtml = Object.entries(profile.links || {})
     .map(([key, url]) => {
       const label = LINK_LABELS[key] || key;
-      return `<li>${escapeHtml(label)}: <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a></li>`;
+      return `<li><span class="link-label">${escapeHtml(label)}:</span> <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(formatLinkText(url))}</a></li>`;
     })
     .join("");
 
-  const edu = profile.education || {};
+  const safeEmail = escapeHtml(profile.email);
   terminalEl.innerHTML = `
     <div class="term-cmd">
       <span class="prompt">atra@dev:~$</span>
@@ -155,19 +264,23 @@ function renderTerminal(profile) {
       <p><span class="term-key">Name:</span> ${escapeHtml(profile.name)} (${escapeHtml(profile.alias)})</p>
       <p><span class="term-key">Role:</span> ${escapeHtml(profile.title)}</p>
       <p><span class="term-key">Handle:</span> ${escapeHtml(profile.handle)}</p>
-      <p><span class="term-key">Email:</span> <a href="mailto:${escapeHtml(profile.email)}">${escapeHtml(profile.email)}</a></p>
+      <p class="email-row">
+        <span class="term-key">Email:</span>
+        <a href="mailto:${safeEmail}">${safeEmail}</a>
+        <button type="button" class="copy-btn" data-copy-email aria-label="Copy email address">Copy</button>
+      </p>
       <p><span class="term-key">Location:</span> ${escapeHtml(profile.location)}</p>
       <p><span class="term-key">Motto:</span> ${escapeHtml(profile.motto)}</p>
     </div>
 
     <div class="term-block" style="--step: 1">
-      <h2>Education</h2>
-      <p>${escapeHtml(edu.degree)} — ${escapeHtml(edu.university)}</p>
+      <h2>Summary</h2>
+      <p class="term-summary">${escapeHtml(profile.summary)}</p>
     </div>
 
     <div class="term-block" style="--step: 2">
       <h2>Skills</h2>
-      <ul class="skills-list">${skillsHtml}</ul>
+      ${renderSkillsHtml(profile.skills)}
     </div>
 
     <div class="term-block" style="--step: 3">
@@ -176,8 +289,25 @@ function renderTerminal(profile) {
     </div>
 
     <div class="term-block" style="--step: 4">
+      <h2>Education</h2>
+      <p><strong>${escapeHtml(edu.degree)}</strong></p>
+      <p class="muted">${escapeHtml(edu.university)} (${escapeHtml(edu.period || "")})</p>
+      ${courseworkHtml}
+    </div>
+
+    <div class="term-block" style="--step: 5">
+      <h2>Certifications</h2>
+      <ul>${certsHtml}</ul>
+    </div>
+
+    <div class="term-block" style="--step: 6">
+      <h2>Languages</h2>
+      <ul class="skills-list">${langsHtml}</ul>
+    </div>
+
+    <div class="term-block" style="--step: 7">
       <h2>Links</h2>
-      <ul>${linksHtml}</ul>
+      <ul class="links-list">${linksHtml}</ul>
     </div>
 
     <div class="term-cmd term-footer">
@@ -185,6 +315,23 @@ function renderTerminal(profile) {
       <span class="cursor" aria-hidden="true"></span>
     </div>
   `;
+}
+
+function setupRunButton() {
+  const runBtn = document.getElementById("run-btn");
+  const terminalEl = document.getElementById("terminal-view");
+  const terminalPanel = document.querySelector(".terminal-panel");
+
+  runBtn.addEventListener("click", () => {
+    if (!currentProfile) return;
+    terminalEl.innerHTML = "";
+    void terminalEl.offsetWidth;
+    renderTerminal(currentProfile);
+
+    if (window.innerWidth <= 900) {
+      terminalPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
 }
 
 function setupModalEvents() {
@@ -212,7 +359,7 @@ function setupModalEvents() {
       modal.hidden = true;
       modal.classList.remove("is-closing");
       closeTimer = null;
-    }, 220);
+    }, 200);
   };
 
   openBtn.addEventListener("click", openModal);
@@ -242,8 +389,8 @@ function setupInteractiveEffects() {
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const rotateY = ((x / rect.width) - 0.5) * 10;
-    const rotateX = ((y / rect.height) - 0.5) * -10;
+    const rotateY = ((x / rect.width) - 0.5) * 7;
+    const rotateX = ((y / rect.height) - 0.5) * -7;
     card.style.setProperty("--card-mx", `${x}px`);
     card.style.setProperty("--card-my", `${y}px`);
     card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
@@ -256,14 +403,18 @@ function setupInteractiveEffects() {
 
 async function init() {
   setupModalEvents();
+  setupCopyEvents();
+  setupRunButton();
   setupInteractiveEffects();
+
   try {
     const response = await fetch("profile.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const profile = await response.json();
-    renderModal(profile);
-    renderCode(profile);
-    renderTerminal(profile);
+    currentProfile = await response.json();
+    renderModal(currentProfile);
+    renderCode(currentProfile);
+    renderTerminal(currentProfile);
+    document.getElementById("run-btn").disabled = false;
   } catch (error) {
     document.getElementById("terminal-view").textContent =
       `Failed to load profile.json (${error.message}). Run a local server (python3 -m http.server 8000) when testing locally.`;
